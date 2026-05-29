@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Suporte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{
+--primary:#1a56db;--primary-dark:#1e429f;--primary-light:#e1effe;--danger:#dc2626;--danger-light:#fee2e2;--warning:#d97706;--warning-light:#fef3c7;--success:#059669;--success-light:#d1fae5;--info:#0e7490;--info-light:#cffafe;--text:#1f2937;--text-secondary:#6b7280;--border:#e5e7eb;--bg:#f8fafc;--card:#ffffff;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);--shadow-lg:0 10px 40px rgba(0,0,0,.1);--radius:10px;--radius-sm:6px;--transition:.25s cubic-bezier(.4,0,.2,1)
+}body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+.hidden{display:none!important}.fade-in{animation:fadeIn .3s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast{position:fixed;top:20px;right:20px;padding:14px 20px;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;z-index:9999;animation:toastSlide .4s ease;border-left:4px solid var(--success)}.toast.error{border-left-color:var(--danger)}.toast.warning{border-left-color:var(--warning)}@keyframes toastSlide{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--radius-sm);font-weight:600;font-size:13px;border:none;cursor:pointer;transition:var(--transition)}.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#b91c1c}.btn-warning{background:var(--warning);color:#fff}.btn-warning:hover{background:#b45309}.btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#047857}.btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg);color:var(--text)}.btn-sm{padding:6px 12px;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}.badge-open{background:var(--danger-light);color:var(--danger)}.badge-progress{background:#dbeafe;color:#2563eb}.badge-analysis{background:var(--warning-light);color:var(--warning)}.badge-stopped{background:#f3f4f6;color:var(--text-secondary)}.badge-resolved{background:var(--success-light);color:var(--success)}
+.status-dot{width:8px;height:8px;border-radius:50%}.status-open{background:var(--danger)}.status-progress{background:#2563eb}.status-analysis{background:var(--warning)}.status-stopped{background:#9ca3af}.status-resolved{background:var(--success)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden}
+.form-group{margin-bottom:16px}.form-label{display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:14px;transition:var(--transition);background:var(--card);color:var(--text)}.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.1)}.form-textarea{min-height:100px;resize:vertical}.form-hint{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.tabs{display:flex;gap:2px;background:#f1f5f9;padding:4px;border-radius:var(--radius-sm);margin-bottom:20px}.tab-btn{padding:8px 18px;border:none;background:transparent;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:var(--transition);color:var(--text-secondary)}.tab-btn.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}.tab-btn:hover:not(.active){color:var(--text)}
+.empty-state{text-align:center;padding:60px 20px}.empty-state-icon{font-size:48px;margin-bottom:16px;opacity:.5}.empty-state h3{font-size:18px;margin-bottom:8px}.empty-state p{font-size:14px;color:var(--text-secondary)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}.modal-content{background:var(--card);border-radius:var(--radius);max-width:650px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalPop .3s ease}@keyframes modalPop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}.modal-header h2{font-size:18px;font-weight:700}.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-secondary);line-height:1}.modal-close:hover{color:var(--text)}.modal-body{padding:24px}
+/* ===== LOGIN ===== */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1e293b 0%,#0f172a 50%,#1e3a5f 100%);position:relative}#loginScreen::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5L35 25L55 30L35 35L30 55L25 35L5 30L25 25Z' fill='%23ffffff' fill-opacity='0.03'/%3E%3C/svg%3E");pointer-events:none}
+.login-box{background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:100%;max-width:440px;padding:40px;position:relative;z-index:1}.login-logo{text-align:center;margin-bottom:28px}.login-logo h1{font-size:28px;font-weight:800;color:#1e293b;letter-spacing:-.5px}.login-logo p{font-size:14px;color:var(--text-secondary);margin-top:4px}.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-secondary);font-size:12px;font-weight:500}.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.channel-select{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}.channel-btn{padding:14px;border:2px solid var(--border);border-radius:var(--radius-sm);background:var(--card);cursor:pointer;text-align:center;transition:var(--transition);font-size:13px;font-weight:600}.channel-btn:hover{border-color:var(--primary);color:var(--primary)}.channel-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.channel-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;margin-top:4px;font-weight:700}.channel-badge.mod{background:#1e293b;color:#fff}.channel-badge.user{background:var(--primary);color:#fff}
+.login-error{color:var(--danger);font-size:13px;font-weight:500;margin-top:8px;display:none;align-items:center;gap:6px}
+.login-error.visible{display:flex}
+/* ===== APP LAYOUT ===== */
+#app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#0f172a;color:#fff;display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100}.sidebar-header{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.08)}.sidebar-header h2{font-size:16px;font-weight:700}.sidebar-header p{font-size:12px;color:#94a3b8;margin-top:2px}.sidebar-user{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px}.sidebar-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#3b82f6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}.sidebar-nav{flex:1;padding:12px 10px;overflow-y:auto}.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);font-size:13px;font-weight:500;color:#cbd5e1;margin-bottom:2px;position:relative}.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:rgba(255,255,255,.1);color:#fff}.nav-item .nav-badge{position:absolute;right:10px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08)}.sidebar-footer button{width:100%}
+.main-content{flex:1;margin-left:260px;min-height:100vh}
+.topbar{height:64px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50}.topbar h1{font-size:18px;font-weight:700}.topbar-actions{display:flex;align-items:center;gap:12px}.notif-btn{position:relative;width:40px;height:40px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:var(--transition)}.notif-btn:hover{background:var(--bg)}.notif-badge{position:absolute;top:-2px;right:-2px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px}
+.content{padding:28px;max-width:1400px}
+.section-title{font-size:20px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}.section-title span{font-size:14px;font-weight:400;color:var(--text-secondary)}
+/* ===== STATS ===== */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}.stat-card{padding:20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);transition:var(--transition)}.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}.stat-value{font-size:28px;font-weight:800;margin-bottom:4px}.stat-label{font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px}.stat-delta{font-size:12px;font-weight:600;margin-top:6px;display:inline-flex;align-items:center;gap:4px}
+/* ===== CASES ===== */
+.case-card{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:16px;transition:var(--transition);cursor:pointer}.case-card:hover{background:#f8fafc}.case-card:last-child{border-bottom:none}.case-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}.case-body{flex:1;min-width:0}.case-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}.case-title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.case-meta{font-size:12px;color:var(--text-secondary);margin-top:2px}.case-meta strong{color:var(--text)}.case-desc{font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5;display:-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.case-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.case-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}.case-detail-item{padding:14px;background:#f8fafc;border-radius:var(--radius-sm);border:1px solid var(--border)}.case-detail-label{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}.case-detail-value{font-size:14px;font-weight:600}.case-detail-value.email{font-family:'JetBrains Mono',monospace;font-size:12px}
+.status-select{padding:6px 10px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:var(--card)}
+/* ===== CHAT ===== */
+.chat-box{max-height:320px;overflow-y:auto;padding:16px;background:#f8fafc;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:12px;display:flex;flex-direction:column;gap:10px}.chat-msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5}.chat-msg.user{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}.chat-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--border);border-bottom-left-radius:4px}.chat-msg small{display:block;font-size:11px;opacity:.7;margin-top:4px}
+/* ===== STAFF ===== */
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}.staff-card{padding:20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);text-align:center;position:relative}.staff-avatar{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff}.staff-name{font-weight:700;font-size:15px;margin-bottom:2px}.staff-role{font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:8px}.staff-email{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text-secondary);margin-bottom:8px;word-break:break-all}.staff-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.role-dev{background:#7c3aed;color:#fff}.role-gerente{background:#d97706;color:#fff}.role-supervisor{background:#2563eb;color:#fff}.role-staff{background:#059669;color:#fff}.role-helper{background:#0e7490;color:#fff}.role-user{background:#9ca3af;color:#fff}
+.monthly-badge{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;font-size:10px;font-weight:700;padding:4px 8px;border-radius:10px;box-shadow:0 2px 8px rgba(251,191,36,.4)}
+/* ===== ADD STAFF ===== */
+.perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.perm-item{padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);text-align:center;font-size:13px;font-weight:500}.perm-item:hover{border-color:var(--primary)}.perm-item.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+/* ===== EMAIL ===== */
+.email-preview{border:1.5px solid var(--border);border-radius:var(--radius);padding:20px;background:#f8fafc;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}.email-list-item{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;transition:var(--transition);cursor:pointer}.email-list-item:hover{background:#f8fafc}.email-list-item:last-child{border-bottom:none}
+/* ===== NEW CASE ===== */
+.support-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.support-option{padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:var(--transition);font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px}.support-option:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}.support-option.selected{border-color:var(--primary);background:var(--primary);color:#fff}
+.support-option .opt-icon{font-size:18px}
+/* ===== PRIZES ===== */
+.prize-card{padding:20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);text-align:center}.prize-icon{font-size:36px;margin-bottom:12px}.prize-title{font-weight:700;margin-bottom:4px}.prize-winner{font-size:13px;color:var(--text-secondary);margin-bottom:12px}.prize-winner-name{font-weight:700;color:var(--primary)}
+/* ===== SETTINGS ===== */
+.settings-card{padding:24px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:16px}.settings-card h3{font-size:16px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.settings-row:last-child{border-bottom:none}.settings-row label{font-weight:500;font-size:14px}.settings-row small{display:block;color:var(--text-secondary);font-size:12px;margin-top:2px}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;cursor:pointer;transition:var(--transition);flex-shrink:0}.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:2px;left:2px;transition:var(--transition);box-shadow:0 1px 3px rgba(0,0,0,.15)}.toggle.on{background:var(--primary)}.toggle.on::after{left:22px}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);transition:transform .3s}.sidebar.open{transform:translateX(0)}.main-content{margin-left:0}.stats-grid{grid-template-columns:1fr 1fr}.case-detail-grid{grid-template-columns:1fr}.staff-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen">
+<div class="login-box">
+<div class="login-logo">
+<h1>🛡️ Suporte</h1>
+<p>Sistema de atendimento e moderação</p>
+</div>
+
+<div class="channel-select">
+<button class="channel-btn active" data-channel="mod" onclick="selectChannel('mod')">
+<div>🛡️</div>
+<div>Moderação</div>
+<span class="channel-badge mod">@mod.com</span>
+</button>
+<button class="channel-btn" data-channel="user" onclick="selectChannel('user')">
+<div>👤</div>
+<div>Usuário</div>
+<span class="channel-badge user">Hotmail/Gmail</span>
+</button>
+</div>
+
+<div class="login-divider">Credenciais</div>
+
+<div class="form-group">
+<label class="form-label">E-mail</label>
+<input type="email" id="loginEmail" class="form-input" placeholder="Digite seu e-mail">
+<div class="form-hint" id="emailHint">Use um e-mail com domínio @mod.com</div>
+</div>
+<div class="form-group">
+<label class="form-label">Senha</label>
+<input type="password" id="loginPass" class="form-input" placeholder="Digite sua senha">
+</div>
+<button class="btn btn-primary" style="width:100%;padding:14px" onclick="login()">Entrar</button>
+<div class="login-error" id="loginError"></div>
+</div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-header">
+<h2>🛡️ Suporte</h2>
+<p id="sidebarChannel">Canal de Moderação</p>
+</div>
+<div class="sidebar-user">
+<div class="sidebar-avatar" id="userAvatar">M</div>
+<div>
+<div style="font-weight:600;font-size:13px" id="userName">Moderador</div>
+<div style="font-size:11px;color:#94a3b8" id="userRole">Moderação</div>
+</div>
+</div>
+<nav class="sidebar-nav" id="sidebarNav">
+<!-- dinâmico -->
+</nav>
+<div class="sidebar-footer">
+<button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.2)" onclick="logout()">🚪 Sair</button>
+</div>
+</aside>
+
+<div class="main-content">
+<header class="topbar">
+<h1 id="pageTitle">Dashboard</h1>
+<div class="topbar-actions">
+<button class="notif-btn" onclick="showNotifications()">🔔<span class="notif-badge hidden" id="notifBadge">0</span></button>
+</div>
+</header>
+<div class="content" id="mainContent"></div>
+</div>
+</div>
+
+<script>
+// ===== DATA & STATE =====
+const STATE={channel:'mod',user:null,page:'dashboard',cases:[],staff:[],emails:[],prizes:{}};
+
+const SUPPORT_OPTIONS=[
+{id:'ban',icon:'🔨',label:'Banimento indevido'},{id:'bug',icon:'🐛',label:'Bug no sistema'},{id:'login',icon:'🔐',label:'Problema de login'},
+{id:'item',icon:'📦',label:'Item perdido'},{id:'report',icon:'🚩',label:'Reportar jogador'},{id:'appeal',icon:'📋',label:'Apelação de punição'},
+{id:'payment',icon:'💳',label:'Problema de pagamento'},{id:'account',icon:'👤',label:'Conta hackeada'},{id:'chat',icon:'💬',label:'Abuso no chat'},
+{id:'lag',icon:'📡',label:'Lag / Conexão'},{id:'discord',icon:'🎙️',label:'Problema no Discord'},{id:'forum',icon:'📝',label:'Problema no fórum'},
+{id:'rank',icon:'🏆',label:'Problema com rank'},{id:'team',icon:'🤝',label:'Problema com equipe'},{id:'suggestion',icon:'💡',label:'Sugestão'},
+{id:'donate',icon:'💎',label:'Doação não entregue'},{id:'mute',icon:'🔇',label:'Mute indevido'},{id:'warn',icon:'⚠️',label:'Warn indevido'},
+{id:'screenshare',icon:'🖥️',label:'Screenshare'},{id:'other',icon:'❓',label:'Outro'}
+];
+
+const STATUS_MAP={open:{label:'Aberto',class:'badge-open'},progress:{label:'Em Andamento',class:'badge-progress'},analysis:{label:'Em Análise',class:'badge-analysis'},stopped:{label:'Parado',class:'badge-stopped'},resolved:{label:'Resolvido',class:'badge-resolved'}};
+
+const ROLE_HIERARCHY={dev:1,gerente:2,supervisor:3,staff:4,helper:5,user:6};
+const ROLE_LABELS={dev:'Developer',gerente:'Gerente',supervisor:'Supervisor',staff:'Staff',helper:'Helper',user:'Usuário'};
+const ROLE_COLORS={dev:'role-dev',gerente:'role-gerente',supervisor:'role-supervisor',staff:'role-staff',helper:'role-helper',user:'role-user'};
+const ROLE_ADD_PERMISSION={dev:['dev','gerente','supervisor','staff','helper'],gerente:['gerente','supervisor','staff','helper'],supervisor:['staff','helper'],staff:[],helper:[]};
+
+const PRIZE_ROLES=['dev','gerente','supervisor','staff','helper'];
+const PRIZE_LABELS={dev:'👑 Dev do Mês',gerente:'🌟 Gerente do Mês',supervisor:'⭐ Supervisor do Mês',staff:'🎖️ Staff do Mês',helper:'🏅 Helper do Mês'};
+
+const USER_EMAIL_DOMAINS = ['gmail.com','hotmail.com','outlook.com','live.com','yahoo.com','ymail.com','icloud.com','mail.com','protonmail.com','aol.com','bol.com.br','terra.com.br','uol.com.br'];
+
+// ===== INIT =====
+function init(){loadData();renderLoginHint();}
+function loadData(){
+const c=localStorage.getItem('support_cases');if(c)STATE.cases=JSON.parse(c);
+const s=localStorage.getItem('support_staff');if(s)STATE.staff=JSON.parse(s);else seedStaff();
+const e=localStorage.getItem('support_emails');if(e)STATE.emails=JSON.parse(e);
+const p=localStorage.getItem('support_prizes');if(p)STATE.prizes=JSON.parse(p);
+}
+function saveData(){
+localStorage.setItem('support_cases',JSON.stringify(STATE.cases));
+localStorage.setItem('support_staff',JSON.stringify(STATE.staff));
+localStorage.setItem('support_emails',JSON.stringify(STATE.emails));
+localStorage.setItem('support_prizes',JSON.stringify(STATE.prizes));
+}
+function seedStaff(){
+STATE.staff=[
+{id:'u1',name:'Alex Developer',role:'dev',email:'alex@mod.com',avatar:'AD',monthly:false},
+{id:'u2',name:'Bruna Gerente',role:'gerente',email:'bruna@mod.com',avatar:'BG',monthly:false},
+{id:'u3',name:'Carlos Supervisor',role:'supervisor',email:'carlos@mod.com',avatar:'CS',monthly:false},
+{id:'u4',name:'Diana Staff',role:'staff',email:'diana@mod.com',avatar:'DS',monthly:false},
+{id:'u5',name:'Eduardo Helper',role:'helper',email:'eduardo@mod.com',avatar:'EH',monthly:false}
+];
+saveData();
+}
+
+// ===== LOGIN =====
+function selectChannel(ch){
+STATE.channel=ch;
+document.querySelectorAll('.channel-btn').forEach(b=>b.classList.toggle('active',b.dataset.channel===ch));
+renderLoginHint();
+}
+function renderLoginHint(){
+const hint=document.getElementById('emailHint');
+if(STATE.channel==='mod'){
+hint.textContent='Use um e-mail com domínio @mod.com (ex: nome@mod.com)';
+}else{
+hint.textContent='Use Gmail, Hotmail, Outlook, Yahoo, iCloud ou outro e-mail pessoal';
+}
+}
+function isValidUserEmail(email){
+const domain=email.split('@')[1];if(!domain)return false;
+return USER_EMAIL_DOMAINS.includes(domain.toLowerCase());
+}
+function isValidModEmail(email){
+return email.toLowerCase().endsWith('@mod.com');
+}
+function login(){
+const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+const pass=document.getElementById('loginPass').value;
+const err=document.getElementById('loginError');
+err.classList.remove('visible');err.textContent='';
+
+if(!email||!pass){err.textContent='⚠️ Preencha e-mail e senha.';err.classList.add('visible');return;}
+
+if(STATE.channel==='mod'){
+if(!isValidModEmail(email)){err.textContent='⚠️ E-mail de moderação precisa terminar com @mod.com';err.classList.add('visible');return;}
+let mod=STATE.staff.find(s=>s.email===email);
+if(!mod){mod={id:'m'+Date.now(),name:email.split('@')[0].replace(/\.|_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()),role:'helper',email:email,avatar:email.substring(0,2).toUpperCase(),monthly:false};STATE.staff.push(mod);saveData();}
+STATE.user={...mod,channel:'mod'};
+}else{
+if(!email.includes('@')){err.textContent='⚠️ O e-mail precisa conter @';err.classList.add('visible');return;}
+if(!isValidUserEmail(email)){err.textContent='⚠️ Use um e-mail pessoal válido (Gmail, Hotmail, Outlook, Yahoo, iCloud...)';err.classList.add('visible');return;}
+STATE.user={id:'usr'+Date.now(),name:email.split('@')[0].replace(/\.|_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()),role:'user',email:email,avatar:email.substring(0,2).toUpperCase(),channel:'user'};
+}
+
+showToast('Bem-vindo, '+STATE.user.name+'!','success');
+document.getElementById('loginScreen').classList.add('hidden');
+document.getElementById('app').classList.remove('hidden');
+renderSidebar();
+navigate('dashboard');
+}
+function logout(){
+STATE.user=null;STATE.page='dashboard';
+document.getElementById('app').classList.add('hidden');
+document.getElementById('loginScreen').classList.remove('hidden');
+document.getElementById('loginEmail').value='';
+document.getElementById('loginPass').value='';
+document.getElementById('loginError').classList.remove('visible');
+}
+
+// ===== NAVIGATION =====
+function navigate(page){STATE.page=page;renderSidebar();renderPage();}
+function renderSidebar(){
+const nav=document.getElementById('sidebarNav');
+document.getElementById('sidebarChannel').textContent=STATE.channel==='mod'?'Canal de Moderação':'Canal do Usuário';
+document.getElementById('userName').textContent=STATE.user.name;
+document.getElementById('userRole').textContent=STATE.channel==='mod'?ROLE_LABELS[STATE.user.role]:'Usuário';
+document.getElementById('userAvatar').textContent=STATE.user.avatar;
+
+let items=[];
+if(STATE.channel==='mod'){
+items=[{id:'dashboard',label:'📊 Dashboard'},{id:'cases',label:'📋 Todos os Casos'},{id:'urgent',label:'🚨 Urgências'},{id:'email',label:'📧 Enviar E-mail'},{id:'sent_emails',label:'📨 E-mails Enviados'},{id:'staff',label:'👥 Equipe'},{id:'add_staff',label:'➕ Adicionar Pessoal'},{id:'prizes',label:'🏆 Prêmios do Mês'},{id:'settings',label:'⚙️ Configurações'}];
+}else{
+items=[{id:'new_case',label:'➕ Novo Caso'},{id:'my_cases',label:'📋 Meus Casos'},{id:'settings',label:'⚙️ Configurações'}];
+}
+nav.innerHTML=items.map(i=>`<div class="nav-item ${STATE.page===i.id?'active':''}" onclick="navigate('${i.id}')">${i.label}${i.id==='urgent'?`<span class="nav-badge hidden" id="urgentBadge">0</span>`:''}</div>`).join('');
+
+const urgentCount=STATE.cases.filter(c=>c.priority==='urgent'&&c.status!=='resolved').length;
+const ub=document.getElementById('urgentBadge');if(ub){ub.textContent=urgentCount;ub.classList.toggle('hidden',urgentCount===0);}
+}
+function renderPage(){
+document.getElementById('pageTitle').textContent=getPageTitle();
+const mc=document.getElementById('mainContent');mc.innerHTML='';mc.className='content fade-in';
+switch(STATE.page){
+case 'dashboard':renderDashboard(mc);break;
+case 'cases':renderCases(mc);break;
+case 'urgent':renderUrgent(mc);break;
+case 'email':renderEmail(mc);break;
+case 'sent_emails':renderSentEmails(mc);break;
+case 'staff':renderStaff(mc);break;
+case 'add_staff':renderAddStaff(mc);break;
+case 'prizes':renderPrizes(mc);break;
+case 'new_case':renderNewCase(mc);break;
+case 'my_cases':renderMyCases(mc);break;
+case 'settings':renderSettings(mc);break;
+}
+updateNotifBadge();
+}
+function getPageTitle(){const map={dashboard:'Dashboard',cases:'Todos os Casos',urgent:'Urgências',email:'Enviar E-mail',sent_emails:'E-mails Enviados',staff:'Equipe',add_staff:'Adicionar Pessoal',prizes:'Prêmios do Mês',new_case:'Novo Caso',my_cases:'Meus Casos',settings:'Configurações'};return map[STATE.page]||'Suporte';}
+
+// ===== DASHBOARD =====
+function renderDashboard(el){
+const total=STATE.cases.length;
+const open=STATE.cases.filter(c=>c.status==='open').length;
+const progress=STATE.cases.filter(c=>c.status==='progress').length;
+const resolved=STATE.cases.filter(c=>c.status==='resolved').length;
+const urgent=STATE.cases.filter(c=>c.priority==='urgent'&&c.status!=='resolved').length;
+
+el.innerHTML=`
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-value" style="color:var(--primary)">${total}</div><div class="stat-label">Total de Casos</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--danger)">${open}</div><div class="stat-label">Abertos</div></div>
+<div class="stat-card"><div class="stat-value" style="color:#2563eb">${progress}</div><div class="stat-label">Em Andamento</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--success)">${resolved}</div><div class="stat-label">Resolvidos</div></div>
+<div class="stat-card"><div class="stat-value" style="color:var(--warning)">${urgent}</div><div class="stat-label">Urgências</div></div>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+<div style="padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px">Casos Recentes</div>
+<div>${STATE.cases.slice(0,6).map(c=>renderCaseRow(c)).join('')||'<div class="empty-state"><div class="empty-state-icon">📭</div><h3>Nenhum caso ainda</h3><p>Os casos aparecerão aqui.</p></div>'}</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="card"><div style="padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px">Equipe Ativa</div><div style="padding:16px 20px">${STATE.staff.filter(s=>s.role!=='user').length} membros</div></div>
+<div class="card"><div style="padding:16px 20px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px">E-mails Enviados</div><div style="padding:16px 20px">${STATE.emails.length} e-mails</div></div>
+</div>`;
+}
+
+// ===== CASES =====
+function renderCases(el){
+el.innerHTML=`
+<div class="section-title">Todos os Casos <span>${STATE.cases.length} total</span></div>
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+<select class="form-select" id="caseFilterStatus" style="width:auto;min-width:140px" onchange="filterCases()">
+<option value="">Todos os status</option><option value="open">Aberto</option><option value="progress">Em Andamento</option><option value="analysis">Em Análise</option><option value="stopped">Parado</option><option value="resolved">Resolvido</option>
+</select>
+<select class="form-select" id="caseFilterPriority" style="width:auto;min-width:140px" onchange="filterCases()">
+<option value="">Todas as prioridades</option><option value="normal">Normal</option><option value="high">Alta</option><option value="urgent">Urgente</option>
+</select>
+<input type="text" class="form-input" id="caseSearch" placeholder="🔍 Buscar casos..." style="flex:1;min-width:200px" oninput="filterCases()">
+</div>
+<div class="card" id="casesList"><div>${STATE.cases.map(c=>renderCaseRow(c)).join('')||'<div class="empty-state"><div class="empty-state-icon">📭</div><h3>Nenhum caso encontrado</h3></div>'}</div></div>`;
+}
+function renderCaseRow(c){
+const user=getUserById(c.userId);
+const status=STATUS_MAP[c.status]||STATUS_MAP.open;
+return `
+<div class="case-card" onclick="openCase('${c.id}')">
+<div class="case-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff">${user?user.avatar:'?'}</div>
+<div class="case-body">
+<div class="case-header"><div class="case-title">#${c.id.slice(-4)} — ${c.title}</div><span class="badge ${status.class}">${status.label}</span></div>
+<div class="case-meta">Por <strong>${c.userName}</strong> • ${c.email} • ${formatDate(c.created)}</div>
+<div class="case-desc">${c.description}</div>
+${c.priority==='urgent'?'<span class="badge" style="background:var(--danger-light);color:var(--danger);margin-top:6px">🚨 URGENTE</span>':''}
+</div>
+</div>`;
+}
+function filterCases(){
+const status=document.getElementById('caseFilterStatus').value;
+const priority=document.getElementById('caseFilterPriority').value;
+const search=document.getElementById('caseSearch').value.toLowerCase();
+let filtered=STATE.cases;
+if(status)filtered=filtered.filter(c=>c.status===status);
+if(priority)filtered=filtered.filter(c=>c.priority===priority);
+if(search)filtered=filtered.filter(c=>c.title.toLowerCase().includes(search)||c.description.toLowerCase().includes(search)||c.userName.toLowerCase().includes(search)||c.email.toLowerCase().includes(search));
+document.getElementById('casesList').innerHTML=filtered.map(c=>renderCaseRow(c)).join('')||'<div class="empty-state"><div class="empty-state-icon">📭</div><h3>Nenhum caso encontrado</h3></div>';
+}
+function renderUrgent(el){
+const urgent=STATE.cases.filter(c=>c.priority==='urgent'&&c.status!=='resolved');
+el.innerHTML=`<div class="section-title">🚨 Urgências <span>${urgent.length} caso(s)</span></div>
+<div class="card">${urgent.map(c=>renderCaseRow(c)).join('')||'<div class="empty-state"><div class="empty-state-icon">✅</div><h3>Nenhuma urgência ativa!</h3><p>Todos os casos urgentes foram resolvidos.</p></div>'}</div>`;
+}
+
+// ===== CASE DETAIL =====
+function openCase(id){
+const c=STATE.cases.find(x=>x.id===id);if(!c)return;
+const user=getUserById(c.userId);
+const status=STATUS_MAP[c.status]||STATUS_MAP.open;
+const isMod=STATE.channel==='mod';
+const canEdit=isMod;
+
+let html=`
+<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+<div class="modal-content">
+<div class="modal-header">
+<h2>Caso #${c.id.slice(-4)} — ${c.title}</h2>
+<button class="modal-close" onclick="closeModal()">&times;</button>
+</div>
+<div class="modal-body">
+<div class="case-detail-grid">
+<div class="case-detail-item"><div class="case-detail-label">Usuário</div><div class="case-detail-value">${c.userName}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">E-mail</div><div class="case-detail-value email">${c.email}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Categoria</div><div class="case-detail-value">${SUPPORT_OPTIONS.find(o=>o.id===c.category)?.label||c.category}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Prioridade</div><div class="case-detail-value">${c.priority==='urgent'?'🚨 Urgente':c.priority==='high'?'🔴 Alta':'🟢 Normal'}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Status</div><div class="case-detail-value">${canEdit?`<select class="status-select" onchange="updateCaseStatus('${c.id}',this.value)"><option value="open" ${c.status==='open'?'selected':''}>Aberto</option><option value="progress" ${c.status==='progress'?'selected':''}>Em Andamento</option><option value="analysis" ${c.status==='analysis'?'selected':''}>Em Análise</option><option value="stopped" ${c.status==='stopped'?'selected':''}>Parado</option><option value="resolved" ${c.status==='resolved'?'selected':''}>Resolvido</option></select>`:`<span class="badge ${status.class}">${status.label}</span>`}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Data</div><div class="case-detail-value">${formatDate(c.created)}</div></div>
+</div>
+
+<div style="margin-bottom:20px">
+<div class="case-detail-label">Descrição</div>
+<div style="padding:14px;background:#f8fafc;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:14px;line-height:1.6">${c.description}</div>
+</div>
+
+<div style="margin-bottom:20px">
+<div class="case-detail-label">Chat</div>
+<div class="chat-box" id="caseChat">
+${(c.messages||[]).map(m=>`<div class="chat-msg ${m.from==='user'?'user':'bot'}">${m.text}<small>${formatDate(m.time)} — ${m.sender}</small></div>`).join('')||'<div class="chat-msg bot">Nenhuma mensagem ainda. Inicie a conversa abaixo.</div>'}
+</div>
+<div style="display:flex;gap:8px">
+<input type="text" class="form-input" id="chatInput" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')sendChat('${c.id}')">
+<button class="btn btn-primary" onclick="sendChat('${c.id}')">Enviar</button>
+</div>
+</div>
+
+${isMod?`
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn btn-success" onclick="quickReply('${c.id}','Obrigado pelo contato! Estamos analisando seu caso.')">✅ Analisando</button>
+<button class="btn btn-warning" onclick="quickReply('${c.id}','Precisamos de mais informações. Poderia responder as perguntas abaixo?')">❓ Mais Info</button>
+<button class="btn btn-danger" onclick="quickReply('${c.id}','Caso resolvido. Obrigado pela paciência!')">🔒 Resolver</button>
+<button class="btn btn-primary" onclick="emailUserFromCase('${c.id}')">📧 E-mail ao Usuário</button>
+</div>`:''}
+</div>
+</div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend',html);
+}
+function closeModal(){const m=document.querySelector('.modal-overlay');if(m)m.remove();}
+function updateCaseStatus(id,status){
+const c=STATE.cases.find(x=>x.id===id);if(c){c.status=status;saveData();showToast('Status atualizado para '+STATUS_MAP[status].label,'success');renderPage();}
+}
+function sendChat(caseId){
+const input=document.getElementById('chatInput');const text=input.value.trim();if(!text)return;
+const c=STATE.cases.find(x=>x.id===caseId);if(!c)return;
+if(!c.messages)c.messages=[];
+c.messages.push({from:STATE.channel==='mod'?'mod':'user',sender:STATE.user.name,text:text,time:Date.now()});
+if(STATE.channel==='user'){
+setTimeout(()=>{c.messages.push({from:'mod',sender:'Sistema',text:'Recebemos sua mensagem! Um moderador responderá em breve.',time:Date.now()});saveData();openCase(caseId);},800);
+}
+saveData();input.value='';openCase(caseId);
+}
+function quickReply(caseId,text){const c=STATE.cases.find(x=>x.id===caseId);if(!c)return;if(!c.messages)c.messages=[];c.messages.push({from:'mod',sender:STATE.user.name,text:text,time:Date.now()});saveData();openCase(caseId);showToast('Resposta enviada!','success');}
+
+function emailUserFromCase(caseId){
+const c = STATE.cases.find(x=>x.id===caseId);
+if(!c)return;
+STATE._preFilledEmail = c.email;
+STATE._preFilledSubject = 'Re: Caso #' + c.id.slice(-4);
+closeModal();
+navigate('email');
+}
+
+// ===== EMAIL =====
+function renderEmail(el){
+const userEmails = STATE.cases.map(c=>c.email).filter((v,i,a)=>a.indexOf(v)===i);
+const prefillEmail = STATE._preFilledEmail || '';
+const prefillSubject = STATE._preFilledSubject || '';
+STATE._preFilledEmail = '';
+STATE._preFilledSubject = '';
+
+el.innerHTML=`
+<div class="section-title">📧 Enviar E-mail</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+<div>
+<div class="card" style="padding:24px;margin-bottom:16px">
+<div class="form-group">
+<label class="form-label">Destinatário</label>
+<select class="form-select" id="emailTo" onchange="updateEmailPreview()">
+<option value="">Selecione um usuário...</option>
+${userEmails.map(e=>`<option value="${e}" ${e===prefillEmail?'selected':''}>${e}</option>`).join('')}
+</select>
+</div>
+<div class="form-group">
+<label class="form-label">Ou digite um e-mail</label>
+<input type="email" class="form-input" id="emailToCustom" placeholder="usuario@gmail.com" value="${prefillEmail && !userEmails.includes(prefillEmail) ? prefillEmail : ''}" oninput="updateEmailPreview()">
+<div class="form-hint">Use Gmail, Hotmail, Outlook, Yahoo ou outro e-mail pessoal.</div>
+</div>
+<div class="form-group">
+<label class="form-label">Assunto</label>
+<input type="text" class="form-input" id="emailSubject" placeholder="Assunto do e-mail" value="${prefillSubject}" oninput="updateEmailPreview()">
+</div>
+<div class="form-group">
+<label class="form-label">Mensagem</label>
+<textarea class="form-textarea" id="emailBody" placeholder="Escreva sua mensagem..." oninput="updateEmailPreview()"></textarea>
+</div>
+<div style="display:flex;gap:10px">
+<button class="btn btn-primary" onclick="sendEmail()">📨 Enviar E-mail</button>
+<button class="btn btn-ghost" onclick="document.getElementById('emailTo').value='';document.getElementById('emailToCustom').value='';document.getElementById('emailSubject').value='';document.getElementById('emailBody').value='';updateEmailPreview()">Limpar</button>
+</div>
+</div>
+</div>
+<div>
+<div class="card" style="padding:24px">
+<div class="case-detail-label" style="margin-bottom:10px">Pré-visualização do E-mail</div>
+<div class="email-preview" id="emailPreview" style="min-height:200px">Preencha os campos ao lado para ver o preview.</div>
+</div>
+</div>
+</div>`;
+setTimeout(updateEmailPreview,50);
+}
+function updateEmailPreview(){
+const toSelect=document.getElementById('emailTo');
+const toCustom=document.getElementById('emailToCustom');
+const to=(toSelect&&toSelect.value?toSelect.value:(toCustom?toCustom.value:''))||'[destinatário]';
+const subject=document.getElementById('emailSubject')?.value||'[assunto]';
+const body=document.getElementById('emailBody')?.value||'[mensagem]';
+const from=STATE.user.email;
+const preview=`De: ${from}
+Para: ${to}
+Assunto: ${subject}
+Data: ${new Date().toLocaleString('pt-BR')}
+----------------------------------------
+
+${body}
+
+----------------------------------------
+Enviado por ${STATE.user.name} via Sistema de Suporte`;
+document.getElementById('emailPreview').textContent=preview;
+}
+function sendEmail(){
+const toSelect=document.getElementById('emailTo').value;
+const toCustom=document.getElementById('emailToCustom').value.trim();
+const to=toSelect||toCustom;
+const subject=document.getElementById('emailSubject').value.trim();
+const body=document.getElementById('emailBody').value.trim();
+if(!to){showToast('Informe o destinatário!','error');return;}
+if(!to.includes('@')){showToast('E-mail inválido!','error');return;}
+if(!subject){showToast('Informe o assunto!','error');return;}
+if(!body){showToast('Escreva uma mensagem!','error');return;}
+
+if(to.toLowerCase().endsWith('@mod.com')){
+  showToast('Use o painel de chat para comunicação com a equipe.','warning');
+  return;
+}
+
+STATE.emails.unshift({id:'em'+Date.now(),to:to,from:STATE.user.email,subject:subject,body:body,time:Date.now(),senderName:STATE.user.name});
+saveData();
+showToast('E-mail enviado para '+to+'!','success');
+document.getElementById('emailTo').value='';
+document.getElementById('emailToCustom').value='';
+document.getElementById('emailSubject').value='';
+document.getElementById('emailBody').value='';
+updateEmailPreview();
+}
+function renderSentEmails(el){
+el.innerHTML=`<div class="section-title">📨 E-mails Enviados <span>${STATE.emails.length} total</span></div>
+<div class="card">${STATE.emails.map(e=>`
+<div class="email-list-item" onclick="viewEmail('${e.id}')">
+<div style="min-width:0"><div style="font-weight:600;font-size:14px">${e.subject}</div><div style="font-size:12px;color:var(--text-secondary)">Para: ${e.to} • De: ${e.from}</div></div>
+<div style="font-size:12px;color:var(--text-secondary);white-space:nowrap">${formatDate(e.time)}</div>
+</div>`).join('')||'<div class="empty-state"><div class="empty-state-icon">📭</div><h3>Nenhum e-mail enviado</h3></div>'}</div>`;
+}
+function viewEmail(id){
+const e=STATE.emails.find(x=>x.id===id);if(!e)return;
+let html=`
+<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+<div class="modal-content">
+<div class="modal-header"><h2>📧 ${e.subject}</h2><button class="modal-close" onclick="closeModal()">&times;</button></div>
+<div class="modal-body">
+<div class="case-detail-grid">
+<div class="case-detail-item"><div class="case-detail-label">De</div><div class="case-detail-value email">${e.from}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Para</div><div class="case-detail-value email">${e.to}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Data</div><div class="case-detail-value">${formatDate(e.time)}</div></div>
+<div class="case-detail-item"><div class="case-detail-label">Enviado por</div><div class="case-detail-value">${e.senderName}</div></div>
+</div>
+<div class="email-preview">${e.body}</div>
+</div>
+</div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend',html);
+}
+
+// ===== STAFF =====
+function renderStaff(el){
+const currentRoleLevel=ROLE_HIERARCHY[STATE.user.role]||99;
+el.innerHTML=`<div class="section-title">👥 Equipe <span>${STATE.staff.filter(s=>s.role!=='user').length} membros</span></div>
+<div class="staff-grid">${STATE.staff.filter(s=>s.role!=='user').map(s=>renderStaffCard(s)).join('')}</div>`;
+}
+function renderStaffCard(s){
+return `
+<div class="staff-card">
+${s.monthly?'<span class="monthly-badge">🏆 DO MÊS</span>':''}
+<div class="staff-avatar ${ROLE_COLORS[s.role]||'role-user'}">${s.avatar}</div>
+<div class="staff-name">${s.name}</div>
+<span class="staff-role ${ROLE_COLORS[s.role]||'role-user'}">${ROLE_LABELS[s.role]||s.role}</span>
+<div class="staff-email">${s.email}</div>
+${canEditStaff(s.role)?`<div class="staff-actions">
+<button class="btn btn-ghost btn-sm" onclick="editStaffRole('${s.id}')">✏️ Cargo</button>
+<button class="btn btn-ghost btn-sm" onclick="removeStaff('${s.id}')">🗑️ Remover</button>
+</div>`:'<div style="height:36px"></div>'}
+</div>`;
+}
+function canEditStaff(targetRole){
+const myLevel=ROLE_HIERARCHY[STATE.user.role]||99;
+const targetLevel=ROLE_HIERARCHY[targetRole]||99;
+if(STATE.user.role==='dev')return true;
+return myLevel<targetLevel;
+}
+function editStaffRole(id){
+const s=STATE.staff.find(x=>x.id===id);if(!s)return;
+if(!canEditStaff(s.role)){showToast('Você não tem permissão para editar este membro.','error');return;}
+const allowed=ROLE_ADD_PERMISSION[STATE.user.role]||[];
+const options=allowed.map(r=>`<option value="${r}" ${s.role===r?'selected':''}>${ROLE_LABELS[r]}</option>`).join('');
+let html=`
+<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+<div class="modal-content">
+<div class="modal-header"><h2>Editar Cargo</h2><button class="modal-close" onclick="closeModal()">&times;</button></div>
+<div class="modal-body">
+<p style="margin-bottom:16px">Alterando cargo de <strong>${s.name}</strong></p>
+<div class="form-group"><label class="form-label">Novo Cargo</label><select class="form-select" id="editRoleSelect">${options}</select></div>
+<div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="saveStaffRole('${id}')">Salvar</button></div>
+</div>
+</div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend',html);
+}
+function saveStaffRole(id){const s=STATE.staff.find(x=>x.id===id);if(s){s.role=document.getElementById('editRoleSelect').value;saveData();closeModal();showToast('Cargo atualizado!','success');renderPage();}}
+function removeStaff(id){
+const s=STATE.staff.find(x=>x.id===id);if(!s)return;
+if(!canEditStaff(s.role)){showToast('Sem permissão.','error');return;}
+if(!confirm(`Remover ${s.name} da equipe?`))return;
+STATE.staff=STATE.staff.filter(x=>x.id!==id);saveData();showToast('Membro removido.','success');renderPage();
+}
+
+// ===== ADD STAFF =====
+function renderAddStaff(el){
+const allowedRoles=ROLE_ADD_PERMISSION[STATE.user.role]||[];
+if(allowedRoles.length===0){
+el.innerHTML=`<div class="section-title">➕ Adicionar Pessoal</div><div class="card" style="padding:40px;text-align:center"><div class="empty-state-icon">🔒</div><h3>Acesso Negado</h3><p style="color:var(--text-secondary);margin-top:8px">Você não tem permissão para adicionar novos membros. Apenas Developers, Gerentes e Supervisores podem fazer isso.</p></div>`;
+return;
+}
+el.innerHTML=`
+<div class="section-title">➕ Adicionar Pessoal</div>
+<div class="card" style="padding:24px;max-width:600px">
+<div class="form-group"><label class="form-label">Nome Completo</label><input type="text" class="form-input" id="newStaffName" placeholder="Nome do membro"></div>
+<div class="form-group"><label class="form-label">E-mail</label><input type="email" class="form-input" id="newStaffEmail" placeholder="nome@mod.com"><div class="form-hint">O e-mail deve terminar com @mod.com para membros da equipe.</div></div>
+<div class="form-group"><label class="form-label">Cargo</label>
+<div class="perm-grid">${allowedRoles.map(r=>`<div class="perm-item" data-role="${r}" onclick="selectRole('${r}')">${ROLE_LABELS[r]}</div>`).join('')}</div>
+</div>
+<div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-primary" onclick="addStaff()">➕ Adicionar Membro</button><button class="btn btn-ghost" onclick="document.getElementById('newStaffName').value='';document.getElementById('newStaffEmail').value='';document.querySelectorAll('.perm-item').forEach(i=>i.classList.remove('selected'))">Limpar</button></div>
+</div>`;
+}
+function selectRole(role){document.querySelectorAll('.perm-item').forEach(i=>i.classList.toggle('selected',i.dataset.role===role));}
+function addStaff(){
+const name=document.getElementById('newStaffName').value.trim();
+const email=document.getElementById('newStaffEmail').value.trim().toLowerCase();
+const roleEl=document.querySelector('.perm-item.selected');
+if(!name||!email){showToast('Preencha nome e e-mail!','error');return;}
+if(!email.includes('@')){showToast('E-mail inválido!','error');return;}
+if(!email.endsWith('@mod.com')){showToast('E-mail da equipe deve terminar com @mod.com','error');return;}
+if(!roleEl){showToast('Selecione um cargo!','error');return;}
+const role=roleEl.dataset.role;
+const allowed=ROLE_ADD_PERMISSION[STATE.user.role]||[];
+if(!allowed.includes(role)){showToast('Sem permissão para adicionar esse cargo!','error');return;}
+if(STATE.staff.find(s=>s.email===email)){showToast('Este e-mail já está cadastrado!','error');return;}
+STATE.staff.push({id:'s'+Date.now(),name:name,role:role,email:email,avatar:name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2),monthly:false});
+saveData();showToast(name+' adicionado como '+ROLE_LABELS[role]+'!','success');
+document.getElementById('newStaffName').value='';document.getElementById('newStaffEmail').value='';document.querySelectorAll('.perm-item').forEach(i=>i.classList.remove('selected'));
+}
+
+// ===== PRIZES =====
+function renderPrizes(el){
+const canSet=['dev','gerente','supervisor'].includes(STATE.user.role);
+el.innerHTML=`<div class="section-title">🏆 Prêmios do Mês</div>
+<div class="staff-grid">${PRIZE_ROLES.map(r=>`
+<div class="prize-card">
+<div class="prize-icon">${PRIZE_LABELS[r].split(' ')[0]}</div>
+<div class="prize-title">${PRIZE_LABELS[r].split(' ').slice(1).join(' ')}</div>
+<div class="prize-winner">${STATE.prizes[r]?'<span class="prize-winner-name">'+getStaffName(STATE.prizes[r])+'</span>':'<em style="color:var(--text-secondary)">Não definido</em>'}</div>
+${canSet?`<button class="btn btn-primary btn-sm" onclick="setPrize('${r}')">🏆 Definir</button>`:''}
+</div>`).join('')}</div>
+${canSet?'':'<p style="text-align:center;color:var(--text-secondary);margin-top:20px;font-size:13px">Apenas Developers, Gerentes e Supervisores podem definir os premiados.</p>'}`;
+}
+function getStaffName(id){const s=STATE.staff.find(x=>x.id===id);return s?s.name:'Desconhecido';}
+function setPrize(role){
+const staffList=STATE.staff.filter(s=>s.role!=='user');
+let html=`
+<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+<div class="modal-content">
+<div class="modal-header"><h2>Definir ${PRIZE_LABELS[role]}</h2><button class="modal-close" onclick="closeModal()">&times;</button></div>
+<div class="modal-body">
+<div class="staff-grid">${staffList.map(s=>`
+<div class="staff-card" onclick="savePrize('${role}','${s.id}')" style="cursor:pointer">
+<div class="staff-avatar ${ROLE_COLORS[s.role]}">${s.avatar}</div>
+<div class="staff-name">${s.name}</div>
+<span class="staff-role ${ROLE_COLORS[s.role]}">${ROLE_LABELS[s.role]}</span>
+</div>`).join('')}</div>
+</div>
+</div>
+</div>`;
+document.body.insertAdjacentHTML('beforeend',html);
+}
+function savePrize(role,id){
+STATE.staff.forEach(s=>{if(s.id===STATE.prizes[role])s.monthly=false;});
+STATE.prizes[role]=id;
+const winner=STATE.staff.find(s=>s.id===id);if(winner)winner.monthly=true;
+saveData();closeModal();showToast('Prêmio definido!','success');renderPage();
+}
+
+// ===== NEW CASE =====
+function renderNewCase(el){
+el.innerHTML=`
+<div class="section-title">➕ Abrir Novo Caso</div>
+<div class="card" style="padding:24px;max-width:700px">
+<div class="form-group"><label class="form-label">Título do Problema</label><input type="text" class="form-input" id="caseTitle" placeholder="Ex: Banimento indevido"></div>
+<div class="form-group"><label class="form-label">Categoria</label>
+<div class="support-options">${SUPPORT_OPTIONS.map(o=>`<div class="support-option" data-opt="${o.id}" onclick="selectSupportOpt('${o.id}')"><span class="opt-icon">${o.icon}</span>${o.label}</div>`).join('')}</div>
+</div>
+<div class="form-group"><label class="form-label">Prioridade</label>
+<select class="form-select" id="casePriority"><option value="normal">🟢 Normal</option><option value="high">🔴 Alta</option><option value="urgent">🚨 Urgente</option></select>
+</div>
+<div class="form-group"><label class="form-label">Descrição Detalhada</label><textarea class="form-textarea" id="caseDesc" placeholder="Descreva o problema com o máximo de detalhes possível..."></textarea></div>
+<div style="display:flex;gap:10px"><button class="btn btn-primary" onclick="submitCase()">📤 Enviar Caso</button><button class="btn btn-ghost" onclick="document.getElementById('caseTitle').value='';document.getElementById('caseDesc').value='';document.getElementById('casePriority').value='normal';document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'))">Limpar</button></div>
+</div>`;
+}
+function selectSupportOpt(id){document.querySelectorAll('.support-option').forEach(o=>o.classList.toggle('selected',o.dataset.opt===id));}
+function submitCase(){
+const title=document.getElementById('caseTitle').value.trim();
+const desc=document.getElementById('caseDesc').value.trim();
+const priority=document.getElementById('casePriority').value;
+const catEl=document.querySelector('.support-option.selected');
+if(!title){showToast('Informe o título do caso!','error');return;}
+if(!catEl){showToast('Selecione uma categoria!','error');return;}
+if(!desc){showToast('Descreva o problema!','error');return;}
+const newCase={id:'c'+Date.now(),title:title,description:desc,category:catEl.dataset.opt,priority:priority,status:'open',userId:STATE.user.id,userName:STATE.user.name,email:STATE.user.email,created:Date.now(),messages:[]};
+STATE.cases.unshift(newCase);saveData();
+showToast('Caso enviado com sucesso!','success');
+document.getElementById('caseTitle').value='';document.getElementById('caseDesc').value='';document.getElementById('casePriority').value='normal';document.querySelectorAll('.support-option').forEach(o=>o.classList.remove('selected'));
+}
+
+// ===== MY CASES =====
+function renderMyCases(el){
+const myCases=STATE.cases.filter(c=>c.userId===STATE.user.id);
+el.innerHTML=`<div class="section-title">📋 Meus Casos <span>${myCases.length} total</span></div>
+<div class="card">${myCases.map(c=>renderCaseRow(c)).join('')||'<div class="empty-state"><div class="empty-state-icon">📭</div><h3>Você ainda não abriu nenhum caso</h3><p>Clique em "Novo Caso" para começar.</p></div>'}</div>`;
+}
+
+// ===== SETTINGS =====
+function renderSettings(el){
+el.innerHTML=`
+<div class="section-title">⚙️ Configurações</div>
+<div class="settings-card">
+<h3>👤 Perfil</h3>
+<div class="form-group"><label class="form-label">Nome</label><input type="text" class="form-input" id="setName" value="${STATE.user.name}"></div>
+<div class="form-group"><label class="form-label">E-mail</label><input type="email" class="form-input" value="${STATE.user.email}" disabled style="background:#f8fafc;color:var(--text-secondary)"><div class="form-hint">O e-mail não pode ser alterado.</div></div>
+<div class="form-group"><label class="form-label">Avatar (iniciais)</label><input type="text" class="form-input" id="setAvatar" value="${STATE.user.avatar}" maxlength="2"></div>
+<button class="btn btn-primary" onclick="saveProfile()">💾 Salvar Perfil</button>
+</div>
+<div class="settings-card">
+<h3>🔔 Notificações</h3>
+<div class="settings-row"><div><label>Notificações por e-mail</label><small>Receber atualizações sobre seus casos</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+<div class="settings-row"><div><label>Notificações no navegador</label><small>Alertas em tempo real</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+</div>
+<div class="settings-card">
+<h3>⚠️ Zona de Perigo</h3>
+<button class="btn btn-danger" onclick="if(confirm('APAGAR TODOS OS DADOS? Isso não pode ser desfeito!')){localStorage.clear();location.reload();}">🗑️ Apagar Todos os Dados</button>
+</div>`;
+}
+function saveProfile(){
+const name=document.getElementById('setName').value.trim();
+const avatar=document.getElementById('setAvatar').value.trim().toUpperCase();
+if(name)STATE.user.name=name;
+if(avatar)STATE.user.avatar=avatar;
+if(STATE.channel==='mod'){const s=STATE.staff.find(x=>x.id===STATE.user.id);if(s){s.name=STATE.user.name;s.avatar=STATE.user.avatar;}}
+saveData();showToast('Perfil atualizado!','success');renderSidebar();renderPage();
+}
+
+// ===== UTILS =====
+function getUserById(id){if(STATE.user&&STATE.user.id===id)return STATE.user;return STATE.staff.find(s=>s.id===id);}
+function formatDate(ts){const d=new Date(ts);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function showToast(msg,type='success'){
+const colors={success:'var(--success)',error:'var(--danger)',warning:'var(--warning)'};
+const t=document.createElement('div');t.className='toast '+(type==='error'?'error':type==='warning'?'warning':'');
+t.innerHTML=`<span>${type==='success'?'✅':type==='error'?'❌':'⚠️'}</span> ${msg}`;t.style.borderLeftColor=colors[type]||colors.success;
+document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(120%)';setTimeout(()=>t.remove(),300);},3500);
+}
+function updateNotifBadge(){
+let count=0;
+if(STATE.channel==='mod'){count=STATE.cases.filter(c=>c.status==='open').length;}
+else{count=STATE.cases.filter(c=>c.userId===STATE.user.id&&c.status!=='resolved').length;}
+const b=document.getElementById('notifBadge');b.textContent=count;b.classList.toggle('hidden',count===0);
+}
+function showNotifications(){showToast('Notificações: '+document.getElementById('notifBadge').textContent+' não lidas','info');}
+
+// ===== INIT =====
+init();
+</script>
+</body>
+</html>
